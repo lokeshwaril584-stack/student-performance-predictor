@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Performance Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">SP</span><span>Student Performance<br><b>Predictor</b></span></a>
+      <div class="status"><span class="status-dot"></span> Model ready</div>
+    </header>
+
+    <section class="intro">
+      <div>
+        <p class="eyebrow">Academic insight tool / 01</p>
+        <h1>See the score<br><em>you can reach.</em></h1>
+        <p class="lede">Enter a few learning habits and academic details. The trained model estimates your final score and highlights where your momentum is strongest.</p>
+      </div>
+      <div class="intro-note"><span>◎</span><p>Built from<br><strong>{{ metrics.students }} student records</strong></p></div>
+    </section>
+
+    <section class="workspace">
+      <form class="form-panel" method="post">
+        <div class="panel-heading"><div><span class="section-number">01</span><h2>Student profile</h2></div><span class="required">All fields required</span></div>
+        {% if message %}<div class="alert">{{ message }}</div>{% endif %}
+        <div class="field-grid">
+          <label>Daily study hours<input type="number" name="study_hours" min="0" max="16" step="0.1" placeholder="e.g. 4.5" value="{{ form_data.get('study_hours', '') }}" required><small>0 to 16 hours</small></label>
+          <label>Attendance rate<input type="number" name="attendance" min="0" max="100" step="1" placeholder="e.g. 85" value="{{ form_data.get('attendance', '') }}" required><small>Percentage, 0 to 100</small></label>
+          <label>Previous exam score<input type="number" name="previous_score" min="0" max="100" step="1" placeholder="e.g. 72" value="{{ form_data.get('previous_score', '') }}" required><small>Percentage, 0 to 100</small></label>
+          <label>Assignments completed<input type="number" name="assignments_completed" min="0" max="100" step="1" placeholder="e.g. 80" value="{{ form_data.get('assignments_completed', '') }}" required><small>Percentage, 0 to 100</small></label>
+          <label>Sleep per night<input type="number" name="sleep_hours" min="0" max="24" step="0.1" placeholder="e.g. 7.5" value="{{ form_data.get('sleep_hours', '') }}" required><small>Average hours</small></label>
+          <label>Internet access<select name="internet_access" required><option value="" disabled {{ 'selected' if not form_data.get('internet_access') }}>Choose one</option><option {{ 'selected' if form_data.get('internet_access') == 'Yes' }}>Yes</option><option {{ 'selected' if form_data.get('internet_access') == 'No' }}>No</option></select></label>
+          <label>Extracurricular activities<select name="extracurricular" required><option value="" disabled {{ 'selected' if not form_data.get('extracurricular') }}>Choose one</option><option {{ 'selected' if form_data.get('extracurricular') == 'Yes' }}>Yes</option><option {{ 'selected' if form_data.get('extracurricular') == 'No' }}>No</option></select></label>
+          <label>Parent education<select name="parent_education" required><option value="" disabled {{ 'selected' if not form_data.get('parent_education') }}>Choose one</option><option {{ 'selected' if form_data.get('parent_education') == 'School' }}>School</option><option {{ 'selected' if form_data.get('parent_education') == 'College' }}>College</option><option {{ 'selected' if form_data.get('parent_education') == 'Postgraduate' }}>Postgraduate</option></select></label>
+        </div>
+        <button class="submit-button" type="submit">Predict final score <span>↗</span></button>
+      </form>
+
+      <aside class="result-panel">
+        <div class="panel-heading"><div><span class="section-number">02</span><h2>Prediction</h2></div></div>
+        {% if prediction is not none %}
+          <div class="score-wrap"><div class="score">{{ prediction|round(0)|int }}<sup>/100</sup></div><div class="score-label"><span class="band-dot"></span>{{ band[0] }}</div></div>
+          <div class="meter"><span style="width: {{ prediction }}%"></span></div>
+          <p class="result-copy">{{ band[1] }}</p>
+          <div class="result-foot"><span>Estimated final score</span><strong>{{ prediction }}%</strong></div>
+        {% else %}
+          <div class="empty-result"><span class="target">◎</span><h3>Your result will appear here</h3><p>Complete the profile to generate an estimate based on the model.</p></div>
+        {% endif %}
+        <div class="model-card"><span>Model accuracy</span><strong>MAE {{ metrics.mae }}</strong><small>Random Forest regression · {{ metrics.students }} records</small></div>
+      </aside>
+    </section>
+    <footer>For educational guidance only. Predictions are estimates, not academic guarantees.</footer>
+  </main>
+</body>
+</html>
